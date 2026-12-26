@@ -46,11 +46,18 @@ try:
 except ImportError:
     HAS_SV = False
 
+try:                                   # enables reading older Excel 97-2003 (.xls) files
+    import xlrd
+    HAS_XLRD = True
+except ImportError:
+    HAS_XLRD = False
+
 try:                                   # lets files be dropped on the window
     from tkinterdnd2 import TkinterDnD, DND_FILES
     HAS_DND = True
 except Exception:
     HAS_DND = False
+
 
 
 # ================================================================= translations
@@ -463,6 +470,83 @@ TR = {
                  "contact added manually"),
     "u_del": ("{n} ta qator o'chirildi", "удалено строк: {n}",
               "{n} rows deleted"),
+
+    # --- dedup tools
+    "nav_dedup": ("Dublikatlarni tozalash", "Очистить дубликаты", "Deduplicate"),
+    "tool_dedup": ("Dublikatlarni tozalash…", "Очистка дубликатов…", "Remove duplicates…"),
+    "dedup_title": ("Dublikatlarni tozalash", "Очистка дубликатов", "Deduplication"),
+    "dedup_head": ("Dublikatlarni qanday tozalaymiz?", "Как обработать дубликаты?", "How to handle duplicates?"),
+    "dedup_body": ("Topilgan dublikatlar: {n} ta.\nQaysi usulni qo'llamoqchisiz?",
+                   "Найдено дубликатов: {n}.\nКакое правило применить?",
+                   "Duplicates found: {n}.\nWhich rule would you like to apply?"),
+    "dedup_opt_first": ("Birinchisini qoldirish (qolganlarini o'chirish)",
+                        "Оставить первую запись (удалить остальные)",
+                        "Keep first row (delete other duplicates)"),
+    "dedup_opt_last": ("Oxirgisini qoldirish (eskilarini o'chirish)",
+                       "Оставить последнюю запись (удалить старые)",
+                       "Keep last row (delete older rows)"),
+    "dedup_opt_merge": ("Aqlli birlashtirish (bo'sh maydonlarni to'ldirish)",
+                        "Умное слияние (заполнить пустые поля из дубликатов)",
+                        "Smart merge (fill empty fields from duplicates)"),
+    "btn_apply": ("Qo'llash", "Применить", "Apply"),
+    "t_dedup_done": ("{n} ta dublikat o'chirildi", "Удалено дубликатов: {n}", "{n} duplicates removed"),
+    "t_dedup_merge_done": ("{n} ta dublikat birlashtirildi ({m} ta maydon to'ldirildi)",
+                           "Объединено дубликатов: {n} (заполнено полей: {m})",
+                           "Merged {n} duplicates ({m} fields filled)"),
+    "t_dedup_none": ("Dublikatlar topilmadi", "Дубликатов не найдено", "No duplicates found"),
+    "u_dedup": ("dublikatlar tozalandi", "дубликаты очищены", "duplicates removed"),
+    "u_dedup_merge": ("dublikatlar birlashtirildi", "дубликаты объединены", "duplicates merged"),
+
+    # --- data cleaner
+    "tool_clean": ("Ma'lumotlarni tozalash…", "Очистка данных…", "Clean data…"),
+    "clean_title": ("Ma'lumotlarni tozalash", "Очистка данных", "Data cleaner"),
+    "clean_head": ("Qatorlarni tozalash va tartibga solish",
+                   "Очистка и приведение данных в порядок",
+                   "Clean and organize rows"),
+    "clean_trim": ("Ortiqcha bo'sh joylarni (probellarni) olib tashlash",
+                   "Удалить лишние пробелы (в начале, конце и двойные)",
+                   "Trim extra spaces (leading, trailing and double)"),
+    "clean_cap": ("Ismlarni bosh harf bilan yozish (ali valiyev -> Ali Valiyev)",
+                  "Имена с заглавной буквы (иван иванов -> Иван Иванов)",
+                  "Capitalize names (john doe -> John Doe)"),
+    "t_clean_trim": ("{n} ta qatordagi bo'sh joylar tozalandi",
+                     "Пробелы очищены у строк: {n}",
+                     "Spaces trimmed in {n} rows"),
+    "t_clean_cap": ("{n} ta qatorda ismlar bosh harfga o'tkazildi",
+                    "Приведены к заглавным строки: {n}",
+                    "Names capitalized in {n} rows"),
+    "t_clean_none": ("Barcha ma'lumotlar allaqachon toza",
+                     "Все данные уже в порядке",
+                     "All data is already clean"),
+    "u_clean": ("ma'lumotlar tozalandi", "данные очищены", "data cleaned"),
+
+    # --- find and replace
+    "tool_replace": ("Qidirish va almashtirish…", "Поиск и замена…", "Find and replace…"),
+    "rep_title": ("Qidirish va almashtirish", "Поиск и замена", "Find and replace"),
+    "rep_head": ("Matnni qidirish va almashtirish", "Поиск и замена текста", "Find and replace text"),
+    "rep_find_lbl": ("Qidirilayotgan matn:", "Искать текст:", "Find text:"),
+    "rep_replace_lbl": ("Almashtirish uchun matn:", "Заменить на:", "Replace with:"),
+    "rep_col_all": ("Barcha ustunlarda", "Во всех столбцах", "In all columns"),
+    "rep_col_lbl": ("Ustun:", "Столбец:", "Column:"),
+    "rep_case_lbl": ("Katta-kichik harfni farqlash", "Учитывать регистр", "Match case"),
+    "btn_replace_all": ("Hammasini almashtirish", "Заменить все", "Replace all"),
+    "t_rep_done": ("{n} ta katakcha almashtirildi", "Заменено ячеек: {n}", "{n} cells replaced"),
+    "t_rep_none": ("Mos matn topilmadi", "Ничего не найдено", "No matches found"),
+    "u_rep": ("matn almashtirildi", "текст заменён", "text replaced"),
+
+    # --- context menu & quick actions
+    "ctx_edit": ("Tahrirlash", "Редактировать", "Edit"),
+    "ctx_src": ("Manbani o'zgartirish", "Изменить источник", "Change source"),
+    "ctx_copy": ("Nusxa olish", "Копировать", "Copy"),
+    "ctx_del": ("O'chirish", "Удалить", "Delete"),
+    "ctx_cap": ("Ismni bosh harf qilish", "Сделать имя с заглавной", "Capitalize name"),
+    "ctx_norm_phone": ("Telefonni formatlash", "Форматировать телефон", "Format phone"),
+
+    # --- filters and cards
+    "src_filter_all": ("Barcha manbalar", "Все источники", "All sources"),
+    "card_issues": ("Xatolar", "Ошибки", "Issues"),
+    "filter_active": ("Filtr faol", "Фильтр активен", "Filter active"),
+    "clear_search": ("Qidiruvni tozalash", "Очистить поиск", "Clear search"),
 }
 
 
@@ -625,13 +709,18 @@ FIELDS = ["no", "name", "phone", "id", "source"]
 # All three languages must be recognised, so a database saved in one
 # language still lines up when opened in another.
 KEYS_SOURCE = ("manba", "kimdan", "source", "olindi", "egasi",
-               "источник", "от кого", "получено")
+               "источник", "от кого", "получено", "база", "откуда",
+               "guruh", "group", "kanal", "поставщик", "file")
 KEYS_PHONE = ("telefon", "tel", "phone", "nomer", "raqam", "number",
-              "mobil", "телефон", "номер")
+              "mobil", "телефон", "номер", "сотовый", "моб", "тел",
+              "aloqa", "whatsapp", "contact", "aloqa raqami", "bog'lanish")
 KEYS_NAME = ("ism", "familiya", "fio", "ф.и.о", "фио", "имя", "name",
-             "фамилия")
-KEYS_ID = ("id", "идент")
-KEYS_NO = ("№", "no", "n", "t/r", "tr", "order", "#")
+             "фамилия", "отчество", "full name", "fullname", "клиент",
+             "mijoz", "xaridor", "контрагент", "contact name", "student",
+             "talaba", "nomi")
+KEYS_ID = ("id", "идент", "код", "code", "pinfl", "пинфл", "инн", "inn",
+           "artikul", "артикул", "sku", "passport", "pasport")
+KEYS_NO = ("№", "no", "n", "t/r", "tr", "order", "#", "tartib", "номер по порядку")
 
 # pulls a phone number out of a line of free text
 PHONE_RE = re.compile(r"(?<!\d)(\+?\d[\d\s\-()]{6,}\d)(?!\d)")
@@ -639,7 +728,7 @@ LETTER_RE = re.compile(r"[^\W\d_]", re.UNICODE)
 
 TEXT_EXT = (".txt", ".text", ".log", ".tsv", ".tab")
 VCARD_EXT = (".vcf", ".vcard")
-TABLE_EXT = (".xlsx", ".xlsm", ".csv")
+TABLE_EXT = (".xlsx", ".xlsm", ".xls", ".csv", ".tsv", ".tab")
 
 # --- Segoe icon glyphs. Present in both the Windows 11 font (SegoeIcons)
 IC_LOGO = "\uE779"      # contact list
@@ -670,6 +759,10 @@ IC_PERSONADD = "\uE8FA"      # add a row by hand
 IC_COPY = "\uE8C8"      # nusxa olish
 IC_GLOBE = "\uE774"      # til tanlash
 IC_TOOLS = "\uEC7A"      # tools
+IC_MAGIC = "\uE943"      # magic / clean
+IC_MERGE = "\uE8BD"      # merge
+IC_REPLACE = "\uE8AC"    # find and replace
+IC_CLEAR = "\uE711"      # close / clear
 
 # colours written into Excel (identical in both themes)
 XL_DUP_BG = "FFC7CE"
@@ -872,7 +965,7 @@ def row_problem(row, schema):
 
 
 def read_table(path):
-    """Read an xlsx / xlsm / csv file as a raw list of rows."""
+    """Read an xlsx / xlsm / xls / csv / tsv file as a raw list of rows."""
     ext = os.path.splitext(path)[1].lower()
 
     if ext in (".xlsx", ".xlsm"):
@@ -882,26 +975,34 @@ def read_table(path):
         wb.close()
         return rows
 
-    if ext == ".csv":
-        for enc in ("utf-8-sig", "cp1251", "latin-1"):
+    if ext in (".csv", ".tsv", ".tab"):
+        delims = "\t,;|" if ext in (".tsv", ".tab") else ",;\t|"
+        for enc in ("utf-8-sig", "cp1251", "windows-1254", "latin-1"):
             try:
                 with open(path, "r", newline="", encoding=enc) as f:
                     sample = f.read(8192)
                     f.seek(0)
                     try:
-                        dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
+                        dialect = csv.Sniffer().sniff(sample, delimiters=delims)
                     except csv.Error:
-                        dialect = csv.excel
+                        dialect = csv.excel_tab if ext in (".tsv", ".tab") else csv.excel
                     return [r for r in csv.reader(f, dialect)]
             except UnicodeDecodeError:
                 continue
-        raise ValueError("Could not determine the encoding of the CSV file.")
+        raise ValueError("Could not determine the encoding of the CSV/TSV file.")
 
     if ext == ".xls":
-        raise ValueError("The old .xls format is not supported.\n"
-                         "Open it in Excel and save it as .xlsx.")
+        if not HAS_XLRD:
+            raise ValueError("The old .xls format requires the 'xlrd' library.\n"
+                             "Run: pip install xlrd")
+        wb = xlrd.open_workbook(path)
+        ws = wb.sheet_by_index(0)
+        rows = []
+        for r in range(ws.nrows):
+            rows.append([ws.cell_value(r, c) for c in range(ws.ncols)])
+        return rows
 
-    raise ValueError("Only .xlsx, .xlsm and .csv files are supported.")
+    raise ValueError("Only .xlsx, .xlsm, .xls, .csv, and .tsv files are supported.")
 
 
 def match_header(row, schema, with_src=False):
@@ -1172,13 +1273,10 @@ def read_any(path):
 
     if ext in VCARD_EXT:
         return parse_vcard(read_text_lines(path))
-    if ext in TEXT_EXT:
+    if ext in TEXT_EXT and ext not in TABLE_EXT:
         return parse_text(read_text_lines(path))
     if ext in TABLE_EXT:
         return read_table(path)
-    if ext == ".xls":
-        raise ValueError("The old .xls format is not supported.\n"
-                         "Open it in Excel and save it as .xlsx.")
 
     # unknown extension: try to read it as text
     return parse_text(read_text_lines(path))
@@ -1189,34 +1287,176 @@ def load_rows(path, schema, with_src=False):
     return rows_from_table(read_any(path), schema, with_src)
 
 
+# -------------------------------------------------- data quality and cleaning
+
+def dedup_rows(rows, schema, last9=True, mode="first"):
+    """
+    Deduplicate rows according to schema's duplicate key.
+    mode:
+      - 'first': Keep the first occurrence, discard subsequent duplicates.
+      - 'last': Keep the last occurrence, discard earlier ones.
+      - 'merge': Keep the first occurrence, but copy non-empty field values
+                 from duplicate rows into any empty fields in the first row.
+    Returns: (new_rows, removed_count, merged_fields_count)
+    """
+    kc = schema.get("key_col")
+    if not kc or not rows:
+        return list(rows), 0, 0
+
+    if mode == "last":
+        seen = set()
+        kept = []
+        for r in reversed(rows):
+            k = row_key(r, schema, last9)
+            if not k:
+                kept.append(r)
+            elif k not in seen:
+                seen.add(k)
+                kept.append(r)
+        kept.reverse()
+        return kept, len(rows) - len(kept), 0
+
+    seen = {}
+    kept = []
+    removed = 0
+    merged_fields = 0
+    flds = schema_fields(schema)
+    nc = role_col(schema, "no")
+
+    for r in rows:
+        k = row_key(r, schema, last9)
+        if not k:
+            kept.append(r)
+        elif k not in seen:
+            seen[k] = len(kept)
+            kept.append(r)
+        else:
+            removed += 1
+            if mode == "merge":
+                target = kept[seen[k]]
+                for f in flds:
+                    if f == nc:
+                        continue
+                    if not cell_text(target.get(f)) and cell_text(r.get(f)):
+                        target[f] = r[f]
+                        merged_fields += 1
+
+    return kept, removed, merged_fields
+
+
+def clean_trim(rows, schema):
+    """
+    Remove leading, trailing, and excessive internal whitespace from all fields.
+    Returns: number of rows modified.
+    """
+    nc = role_col(schema, "no")
+    changed = 0
+    for r in rows:
+        row_changed = False
+        for k, v in list(r.items()):
+            if k == nc or v is None:
+                continue
+            orig = str(v)
+            cleaned = re.sub(r"\s+", " ", orig).strip()
+            if cleaned != orig:
+                r[k] = cleaned
+                row_changed = True
+        if row_changed:
+            changed += 1
+    return changed
+
+
+def clean_capitalize(rows, schema):
+    """
+    Capitalize names (Title Case for words) in name or text columns.
+    Returns: number of rows modified.
+    """
+    target_cols = [c["key"] for c in schema["cols"]
+                   if c.get("role") == "name" or (c.get("role") not in ("no", "phone", "id", "src") and c.get("role") == "")]
+    if not target_cols:
+        target_cols = [c["key"] for c in schema["cols"] if c.get("role") != "no"]
+
+    changed = 0
+    for r in rows:
+        row_changed = False
+        for col_k in target_cols:
+            val = cell_text(r.get(col_k, ""))
+            if not val:
+                continue
+            cap = re.sub(r"[^\W\d_]+", lambda m: m.group(0).capitalize(), val)
+            if cap != val:
+                r[col_k] = cap
+                row_changed = True
+        if row_changed:
+            changed += 1
+    return changed
+
+
+def clean_replace(rows, col_key, find_text, replace_text, match_case=False):
+    """
+    Find and replace text in rows.
+    col_key can be a specific column key, or None / "all" for all columns.
+    Returns: number of cells modified.
+    """
+    if not find_text:
+        return 0
+    changed = 0
+    for r in rows:
+        keys = [col_key] if (col_key and col_key != "all") else list(r.keys())
+        for k in keys:
+            if k not in r:
+                continue
+            val = cell_text(r.get(k, ""))
+            if not val:
+                continue
+            if match_case:
+                new_val = val.replace(find_text, replace_text)
+            else:
+                new_val = re.sub(re.escape(find_text), replace_text, val, flags=re.IGNORECASE)
+            if new_val != val:
+                r[k] = new_val
+                changed += 1
+    return changed
+
+
 # ------------------------------------------ carrying the schema with the file
 
 def read_schema(path):
     """
     Work out the schema of a file:
       1) saved by us: restored exactly from the hidden sheet
-      2) a foreign Excel file: columns are built from the header row
+      2) a foreign Excel/CSV file: columns are built from the header row
       3) no header either: None, and the caller keeps the current schema
     """
-    if os.path.splitext(path)[1].lower() not in (".xlsx", ".xlsm"):
-        return None
-
-    try:
-        wb = load_workbook(path, data_only=True)
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".xlsx", ".xlsm"):
         try:
-            if SCHEMA_SHEET in wb.sheetnames:
-                raw = wb[SCHEMA_SHEET]["A1"].value
-                schema = json.loads(raw) if raw else None
-                if isinstance(schema, dict) and schema.get("cols"):
-                    return schema
-            head = [cell_text(v) for v in
-                    next(wb.active.iter_rows(values_only=True), ()) or ()]
-        finally:
-            wb.close()
-    except Exception:
-        return None
+            wb = load_workbook(path, data_only=True)
+            try:
+                if SCHEMA_SHEET in wb.sheetnames:
+                    raw = wb[SCHEMA_SHEET]["A1"].value
+                    schema = json.loads(raw) if raw else None
+                    if isinstance(schema, dict) and schema.get("cols"):
+                        return schema
+                head = [cell_text(v) for v in
+                        next(wb.active.iter_rows(values_only=True), ()) or ()]
+            finally:
+                wb.close()
+            return schema_from_header(head)
+        except Exception:
+            return None
 
-    return schema_from_header(head)
+    if ext in (".csv", ".tsv", ".tab", ".xls"):
+        try:
+            rows = read_table(path)
+            if rows:
+                head = [cell_text(v) for v in rows[0]]
+                return schema_from_header(head)
+        except Exception:
+            return None
+
+    return None
+
 
 
 def schema_from_header(head):
@@ -1476,17 +1716,21 @@ class NavButton(tk.Canvas):
 
 
 class StatCard(tk.Canvas):
-    """A statistic card: icon, caption and a large number."""
+    """A statistic card: icon, caption and a large number, with optional click action."""
 
     W, H, R = 176, 84, 12
 
-    def __init__(self, parent, app, glyph, caption, width=None, height=None):
+    def __init__(self, parent, app, glyph, caption, width=None, height=None, command=None):
         self.W = width or StatCard.W
         self.H = height or StatCard.H
         super().__init__(parent, width=self.W, height=self.H,
                          highlightthickness=0, bd=0, takefocus=0)
         self.app, self.glyph, self.tone = app, glyph, "normal"
+        self.command = command
+        self.active = False
+        self._hover = False
         self._imgs = {}
+
         # caption sits a third of the way down, the number below it
         y_cap, y_val = round(self.H * 0.33), round(self.H * 0.69)
         self._bg = self.create_image(0, 0, anchor="nw")
@@ -1494,8 +1738,29 @@ class StatCard(tk.Canvas):
         self._cap = self.create_text(42, y_cap, anchor="w", text=caption)
         self._val = self.create_text(18, y_val, anchor="w", text="0")
 
-    def set(self, value, tone="normal"):
+        if self.command:
+            self.configure(cursor="hand2")
+            self.bind("<Enter>", self._on_enter)
+            self.bind("<Leave>", self._on_leave)
+            self.bind("<Button-1>", self._on_click)
+
+    def _on_enter(self, _=None):
+        if self.command:
+            self._hover = True
+            self.restyle()
+
+    def _on_leave(self, _=None):
+        if self.command:
+            self._hover = False
+            self.restyle()
+
+    def _on_click(self, _=None):
+        if self.command:
+            self.command()
+
+    def set(self, value, tone="normal", active=False):
         self.tone = tone
+        self.active = active
         self.itemconfigure(self._val, text=f"{value:,}".replace(",", " "))
         self.restyle()
 
@@ -1504,14 +1769,25 @@ class StatCard(tk.Canvas):
         self.configure(bg=pal["bg"])
 
         if self.tone == "danger":
-            fill, line, accent = pal["dup_soft"], pal["dup_bg"], pal["dup_fg"]
+            fill = pal["dup_bg"] if (self._hover or self.active) else pal["dup_soft"]
+            line = pal["dup_fg"] if self.active else pal["dup_bg"]
+            accent = pal["dup_fg"]
         elif self.tone == "good":
-            fill, line, accent = pal["new_soft"], pal["new_bg"], pal["new_fg"]
+            fill = pal["new_bg"] if (self._hover or self.active) else pal["new_soft"]
+            line = pal["new_fg"] if self.active else pal["new_bg"]
+            accent = pal["new_fg"]
+        elif self.tone == "warn":
+            fill = pal["bad_bg"] if (self._hover or self.active) else pal["bad_bg"]
+            line = pal["bad_fg"] if self.active else pal["border"]
+            accent = pal["bad_fg"]
         else:
-            fill, line, accent = pal["surface"], pal["border"], pal["accent"]
+            fill = pal["nav_hover"] if self._hover else pal["surface"]
+            line = pal["accent"] if self.active else pal["border"]
+            accent = pal["accent"]
 
+        border_w = 2 if self.active else 1
         self._imgs["bg"] = art.round_rect(self.W, self.H, self.R, fill,
-                                          outline=line, width=1)
+                                          outline=line, width=border_w)
         if self._imgs["bg"]:
             self.itemconfigure(self._bg, image=self._imgs["bg"])
         self._imgs["ic"] = art.icon(self.glyph, 15, accent)
@@ -1519,20 +1795,21 @@ class StatCard(tk.Canvas):
             self.itemconfigure(self._ic, image=self._imgs["ic"])
 
         self.itemconfigure(self._cap, fill=pal["muted"], font=(self.app.f_ui, 9))
-        self.itemconfigure(self._val, fill=accent if self.tone != "normal"
+        self.itemconfigure(self._val, fill=accent if (self.tone != "normal" or self.active)
                            else pal["text"], font=(self.app.f_disp, 22, "bold"))
 
 
 class SearchBox(tk.Canvas):
-    """A rounded search box with an icon inside it."""
+    """A rounded search box with an icon inside it and an instant clear button."""
 
     H, R = 38, 8
 
-    def __init__(self, parent, app, on_change, width=300, height=None):
+    def __init__(self, parent, app, on_change, width=280, height=None):
         self.H = height or SearchBox.H
         super().__init__(parent, width=width, height=self.H,
                          highlightthickness=0, bd=0, takefocus=0)
         self.app, self.W = app, width
+        self.on_change = on_change
         self._imgs = {}
         self._ph_on = True
         self.PLACEHOLDER = t("search_ph")
@@ -1542,13 +1819,31 @@ class SearchBox(tk.Canvas):
 
         self.entry = tk.Entry(self, relief="flat", bd=0, highlightthickness=0)
         self.create_window(38, self.H // 2, anchor="w", window=self.entry,
-                           width=width - 52, height=self.H - 12)
+                           width=width - 66, height=self.H - 12)
         self.entry.insert(0, self.PLACEHOLDER)
         self.entry.bind("<FocusIn>", self._focus_in)
         self.entry.bind("<FocusOut>", self._focus_out)
-        self.entry.bind("<KeyRelease>", on_change)
-        self.entry.bind("<Escape>", lambda e: (self.entry.delete(0, "end"),
-                                               on_change(e)))
+        self.entry.bind("<KeyRelease>", self._on_key)
+        self.entry.bind("<Escape>", lambda e: self.clear())
+
+        self._btn_clear = self.create_text(width - 16, self.H // 2, text="",
+                                           fill=self.app.pal["faint"],
+                                           font=(self.app.f_ui, 10, "bold"),
+                                           anchor="center")
+        self.tag_bind(self._btn_clear, "<Button-1>", lambda e: self.clear())
+
+    def _on_key(self, event=None):
+        q = self.entry.get().strip() if not self._ph_on else ""
+        self.itemconfigure(self._btn_clear, text="✕" if q else "")
+        if self.on_change:
+            self.on_change(event)
+
+    def clear(self):
+        self.entry.delete(0, "end")
+        self.itemconfigure(self._btn_clear, text="")
+        if self.on_change:
+            self.on_change(None)
+        self._focus_out()
 
     def query(self):
         return "" if self._ph_on else self.entry.get().strip().lower()
@@ -1558,12 +1853,14 @@ class SearchBox(tk.Canvas):
             self._ph_on = False
             self.entry.delete(0, "end")
             self.entry.configure(fg=self.app.pal["text"])
+        self.itemconfigure(self._btn_clear, text="✕" if self.entry.get().strip() else "")
 
     def _focus_out(self, _=None):
         if not self.entry.get():
             self._ph_on = True
             self.entry.insert(0, self.PLACEHOLDER)
             self.entry.configure(fg=self.app.pal["faint"])
+            self.itemconfigure(self._btn_clear, text="")
 
     def restyle(self):
         pal, art = self.app.pal, self.app.art
@@ -1578,6 +1875,7 @@ class SearchBox(tk.Canvas):
         self.entry.configure(bg=pal["surface"], font=(self.app.f_ui, 10),
                              insertbackground=pal["text"],
                              fg=pal["faint"] if self._ph_on else pal["text"])
+        self.itemconfigure(self._btn_clear, fill=pal["faint"])
 
 
 class Toast(tk.Toplevel):
@@ -1879,6 +2177,233 @@ class SchemaDialog(tk.Toplevel):
         self.destroy()
 
 
+class DedupDialog(tk.Toplevel):
+    """Modal dialog to choose duplicate removal rule."""
+
+    def __init__(self, app, count):
+        super().__init__(app.root)
+        self.result = None
+        self.app = app
+        pal, f_ui, f_disp = app.pal, app.f_ui, app.f_disp
+
+        self.withdraw()
+        self.title(t("dedup_title"))
+        self.resizable(False, False)
+        self.transient(app.root)
+        self.configure(bg=pal["bg"])
+
+        wrap = tk.Frame(self, bg=pal["bg"], padx=26, pady=24)
+        wrap.pack(fill="both", expand=True)
+
+        head = tk.Frame(wrap, bg=pal["bg"])
+        head.pack(fill="x")
+        self._img = app.art.icon(IC_MAGIC, 30, pal["accent"])
+        if self._img is not None:
+            tk.Label(head, image=self._img, bg=pal["bg"]).pack(
+                side="left", padx=(0, 15), anchor="n")
+        tk.Label(head, text=t("dedup_head"), font=(f_disp, 14, "bold"),
+                 bg=pal["bg"], fg=pal["text"], anchor="w").pack(side="left")
+
+        tk.Label(wrap, text=t("dedup_body", n=count), font=(f_ui, 10), bg=pal["bg"],
+                 fg=pal["muted"], justify="left", anchor="w",
+                 wraplength=430).pack(fill="x", pady=(14, 16))
+
+        self.mode_var = tk.StringVar(value="first")
+        for val, label in (("first", t("dedup_opt_first")),
+                           ("last", t("dedup_opt_last")),
+                           ("merge", t("dedup_opt_merge"))):
+            ttk.Radiobutton(wrap, text=label, value=val,
+                            variable=self.mode_var).pack(anchor="w", pady=4)
+
+        row = tk.Frame(wrap, bg=pal["bg"])
+        row.pack(fill="x", pady=(24, 0))
+        ttk.Button(row, text=t("btn_apply"), style="Accent.TButton",
+                   command=self._apply).pack(side="right", ipadx=10, ipady=2)
+        ttk.Button(row, text=t("btn_cancel"), command=self.destroy
+                   ).pack(side="right", padx=(0, 8), ipadx=6, ipady=2)
+
+        self.bind("<Escape>", lambda _e: self.destroy())
+        self.update_idletasks()
+        self._center(app.root)
+        style_titlebar(self, pal, pal is PALETTES["dark"])
+        self.deiconify()
+        self.grab_set()
+        self.wait_window(self)
+
+    def _center(self, parent):
+        w, h = self.winfo_width(), self.winfo_height()
+        try:
+            px, py = parent.winfo_rootx(), parent.winfo_rooty()
+            pw, ph = parent.winfo_width(), parent.winfo_height()
+        except tk.TclError:
+            return
+        self.geometry(f"+{px + (pw - w) // 2}+{py + (ph - h) // 3}")
+
+    def _apply(self):
+        self.result = self.mode_var.get()
+        self.destroy()
+
+
+class CleanDialog(tk.Toplevel):
+    """Modal dialog for batch data cleanup (trim spaces, capitalize)."""
+
+    def __init__(self, app):
+        super().__init__(app.root)
+        self.result = None
+        pal, f_ui, f_disp = app.pal, app.f_ui, app.f_disp
+
+        self.withdraw()
+        self.title(t("clean_title"))
+        self.resizable(False, False)
+        self.transient(app.root)
+        self.configure(bg=pal["bg"])
+
+        wrap = tk.Frame(self, bg=pal["bg"], padx=26, pady=24)
+        wrap.pack(fill="both", expand=True)
+
+        head = tk.Frame(wrap, bg=pal["bg"])
+        head.pack(fill="x")
+        self._img = app.art.icon(IC_MAGIC, 30, pal["accent"])
+        if self._img is not None:
+            tk.Label(head, image=self._img, bg=pal["bg"]).pack(
+                side="left", padx=(0, 15), anchor="n")
+        tk.Label(head, text=t("clean_head"), font=(f_disp, 14, "bold"),
+                 bg=pal["bg"], fg=pal["text"], anchor="w").pack(side="left")
+
+        self.var_trim = tk.BooleanVar(value=True)
+        self.var_cap = tk.BooleanVar(value=True)
+
+        ttk.Checkbutton(wrap, text=t("clean_trim"),
+                        variable=self.var_trim).pack(anchor="w", pady=(18, 6))
+        ttk.Checkbutton(wrap, text=t("clean_cap"),
+                        variable=self.var_cap).pack(anchor="w", pady=6)
+
+        row = tk.Frame(wrap, bg=pal["bg"])
+        row.pack(fill="x", pady=(24, 0))
+        ttk.Button(row, text=t("btn_apply"), style="Accent.TButton",
+                   command=self._apply).pack(side="right", ipadx=10, ipady=2)
+        ttk.Button(row, text=t("btn_cancel"), command=self.destroy
+                   ).pack(side="right", padx=(0, 8), ipadx=6, ipady=2)
+
+        self.bind("<Escape>", lambda _e: self.destroy())
+        self.update_idletasks()
+        self._center(app.root)
+        style_titlebar(self, pal, pal is PALETTES["dark"])
+        self.deiconify()
+        self.grab_set()
+        self.wait_window(self)
+
+    def _center(self, parent):
+        w, h = self.winfo_width(), self.winfo_height()
+        try:
+            px, py = parent.winfo_rootx(), parent.winfo_rooty()
+            pw, ph = parent.winfo_width(), parent.winfo_height()
+        except tk.TclError:
+            return
+        self.geometry(f"+{px + (pw - w) // 2}+{py + (ph - h) // 3}")
+
+    def _apply(self):
+        self.result = {"trim": self.var_trim.get(), "cap": self.var_cap.get()}
+        self.destroy()
+
+
+class ReplaceDialog(tk.Toplevel):
+    """Modal dialog for search and replace across table columns."""
+
+    def __init__(self, app):
+        super().__init__(app.root)
+        self.result = None
+        pal, f_ui, f_disp = app.pal, app.f_ui, app.f_disp
+
+        self.withdraw()
+        self.title(t("rep_title"))
+        self.resizable(False, False)
+        self.transient(app.root)
+        self.configure(bg=pal["bg"])
+
+        wrap = tk.Frame(self, bg=pal["bg"], padx=26, pady=24)
+        wrap.pack(fill="both", expand=True)
+
+        head = tk.Frame(wrap, bg=pal["bg"])
+        head.pack(fill="x")
+        self._img = app.art.icon(IC_REPLACE, 30, pal["accent"])
+        if self._img is not None:
+            tk.Label(head, image=self._img, bg=pal["bg"]).pack(
+                side="left", padx=(0, 15), anchor="n")
+        tk.Label(head, text=t("rep_head"), font=(f_disp, 14, "bold"),
+                 bg=pal["bg"], fg=pal["text"], anchor="w").pack(side="left")
+
+        form = tk.Frame(wrap, bg=pal["bg"])
+        form.pack(fill="x", pady=(18, 0))
+
+        tk.Label(form, text=t("rep_find_lbl"), font=(f_ui, 9), bg=pal["bg"],
+                 fg=pal["muted"], anchor="w").pack(fill="x", pady=(0, 2))
+        self.entry_find = ttk.Entry(form, font=(f_ui, 11))
+        self.entry_find.pack(fill="x", pady=(0, 12), ipady=3)
+        self.entry_find.focus_set()
+
+        tk.Label(form, text=t("rep_replace_lbl"), font=(f_ui, 9), bg=pal["bg"],
+                 fg=pal["muted"], anchor="w").pack(fill="x", pady=(0, 2))
+        self.entry_rep = ttk.Entry(form, font=(f_ui, 11))
+        self.entry_rep.pack(fill="x", pady=(0, 12), ipady=3)
+
+        tk.Label(form, text=t("rep_col_lbl"), font=(f_ui, 9), bg=pal["bg"],
+                 fg=pal["muted"], anchor="w").pack(fill="x", pady=(0, 2))
+
+        col_titles = [t("rep_col_all")] + [col_title(c) for c in app.schema["cols"]
+                                           if c.get("role") != "no"]
+        self.col_map = {t("rep_col_all"): "all"}
+        for c in app.schema["cols"]:
+            if c.get("role") != "no":
+                self.col_map[col_title(c)] = c["key"]
+
+        self.var_col = tk.StringVar(value=t("rep_col_all"))
+        self.cb_col = ttk.Combobox(form, textvariable=self.var_col,
+                                    values=col_titles, state="readonly",
+                                    font=(f_ui, 10))
+        self.cb_col.pack(fill="x", pady=(0, 12), ipady=3)
+
+        self.var_case = tk.BooleanVar(value=False)
+        ttk.Checkbutton(form, text=t("rep_case_lbl"),
+                        variable=self.var_case).pack(anchor="w", pady=(2, 0))
+
+        row = tk.Frame(wrap, bg=pal["bg"])
+        row.pack(fill="x", pady=(22, 0))
+        ttk.Button(row, text=t("btn_replace_all"), style="Accent.TButton",
+                   command=self._apply).pack(side="right", ipadx=10, ipady=2)
+        ttk.Button(row, text=t("btn_cancel"), command=self.destroy
+                   ).pack(side="right", padx=(0, 8), ipadx=6, ipady=2)
+
+        self.bind("<Escape>", lambda _e: self.destroy())
+        self.update_idletasks()
+        self._center(app.root)
+        style_titlebar(self, pal, pal is PALETTES["dark"])
+        self.deiconify()
+        self.grab_set()
+        self.wait_window(self)
+
+    def _center(self, parent):
+        w, h = self.winfo_width(), self.winfo_height()
+        try:
+            px, py = parent.winfo_rootx(), parent.winfo_rooty()
+            pw, ph = parent.winfo_width(), parent.winfo_height()
+        except tk.TclError:
+            return
+        self.geometry(f"+{px + (pw - w) // 2}+{py + (ph - h) // 3}")
+
+    def _apply(self):
+        f = self.entry_find.get()
+        if not f:
+            return
+        self.result = {
+            "find": f,
+            "replace": self.entry_rep.get(),
+            "col": self.col_map.get(self.var_col.get(), "all"),
+            "case": self.var_case.get()
+        }
+        self.destroy()
+
+
 class Busy(tk.Toplevel):
     """
     Shown during a long operation such as reading a large file, so the
@@ -2035,6 +2560,10 @@ class DatabaseApp:
         menu = self._menu()
         menu.add_command(label="  " + t("tool_paste"), command=self.paste_rows)
         menu.add_separator()
+        menu.add_command(label="  " + t("tool_dedup"), command=self.dedup_dialog)
+        menu.add_command(label="  " + t("tool_clean"), command=self.clean_dialog)
+        menu.add_command(label="  " + t("tool_replace"), command=self.replace_dialog)
+        menu.add_separator()
         if has_phone:
             menu.add_command(label="  " + t("tool_normalize"),
                              command=self.normalize_phones)
@@ -2150,9 +2679,9 @@ class DatabaseApp:
         fd = tkfont.Font(family=self.f_disp, size=22, weight="bold")
 
         navs = [t(k) for k in ("nav_new", "nav_open", "nav_recent", "nav_add",
-                                 "nav_manual", "nav_save", "nav_saveas",
-                                 "nav_excel", "nav_tools", "nav_dark",
-                                 "nav_light")]
+                               "nav_manual", "nav_dedup", "nav_save", "nav_saveas",
+                               "nav_excel", "nav_tools", "nav_dark",
+                               "nav_light")]
         navs.append(f"{t('nav_lang')}  ·  {LANG_SHORT.get(LANG, 'UZ')}")
         wide = max(max(f.measure(s), fb.measure(s)) for s in navs)
 
@@ -2166,14 +2695,14 @@ class DatabaseApp:
             "card_h": max(84, line_h + fd.metrics("linespace") + 26),
         }
         m["sidebar_w"] = m["nav_w"] + 28
-        captions = [t(k) for k in ("card_total", "card_dup", "card_src",
-                                   "card_view")]
-        m["card_w"] = max(176, max(fc.measure(s) for s in captions) + 60)
+        captions = [t(k) for k in ("card_total", "card_dup", "card_issues",
+                                   "card_src", "card_view")]
+        m["card_w"] = max(148, max(fc.measure(s) for s in captions) + 48)
         m["scale"] = max(1.0, line_h / 20)          # used for column widths
 
         # height needed for every sidebar button to fit
         m["min_h"] = (34 + m["brand_h"] + 3 * (m["sec_h"] + 14)
-                      + 9 * (m["nav_h"] + 2)          # the buttons above
+                      + 10 * (m["nav_h"] + 2)         # the buttons above
                       + 2 * (m["nav_h"] + 8) + 40)    # language + theme + slack
         return m
 
@@ -2230,6 +2759,7 @@ class DatabaseApp:
         section(t("sec_contacts"))
         nav(IC_ADD, t("nav_add"), self.add_contacts, accent=True)
         nav(IC_PERSONADD, t("nav_manual"), self.add_manual)
+        nav(IC_MAGIC, t("nav_dedup"), self.dedup_dialog)
 
         section(t("sec_output"))
         nav(IC_SAVE, t("nav_save"), self.save)
@@ -2269,15 +2799,17 @@ class DatabaseApp:
         cards.pack(fill="x", padx=28, pady=(18, 4))
         self.cards_frame = cards
 
-        def card(glyph, caption):
+        def card(glyph, caption, command=None):
             c = StatCard(cards, self, glyph, caption,
-                         width=self.m["card_w"], height=self.m["card_h"])
-            c.pack(side="left", padx=(0, 12))
+                         width=self.m["card_w"], height=self.m["card_h"],
+                         command=command)
+            c.pack(side="left", padx=(0, 10))
             self._cards.append(c)
             return c
 
-        self.card_total = card(IC_ROWS, t("card_total"))
-        self.card_dup = card(IC_WARN, t("card_dup"))
+        self.card_total = card(IC_ROWS, t("card_total"), command=self._on_click_total)
+        self.card_dup = card(IC_WARN, t("card_dup"), command=self._on_click_dups)
+        self.card_bad = card(IC_INFO, t("card_issues"), command=self._on_click_bad)
         self.card_src = card(IC_PEOPLE, t("card_src"))
         self.card_view = card(IC_FILTER, t("card_view"))
 
@@ -2286,20 +2818,27 @@ class DatabaseApp:
         bar.pack(fill="x", padx=28, pady=(18, 10))
         self.bar_frame = bar
 
-        self.searchbox = SearchBox(bar, self, lambda e: self.refresh_table(),
+        self.searchbox = SearchBox(bar, self, lambda e=None: self.refresh_table(),
                                    height=self.m["search_h"])
         self.searchbox.pack(side="left")
+
+        # Source filter combobox
+        self.src_filter_var = tk.StringVar(value=t("src_filter_all"))
+        self.cb_source = ttk.Combobox(bar, textvariable=self.src_filter_var,
+                                      state="readonly", width=16, font=(self.f_ui, 9))
+        self.cb_source.bind("<<ComboboxSelected>>", lambda e: self.refresh_table())
+        self.cb_source.pack(side="left", padx=(14, 0))
 
         sw = "Switch.TCheckbutton" if HAS_SV else "TCheckbutton"
         ttk.Checkbutton(bar, text=t("only_dups"), style=sw,
                         variable=self.only_dups,
-                        command=self.refresh_table).pack(side="left", padx=(22, 0))
+                        command=self.refresh_table).pack(side="left", padx=(18, 0))
         # "last 9 digits" only means anything when matching on a phone number
         if self.schema.get("key_mode") == "phone":
             ttk.Checkbutton(bar, text=t("last9"), style=sw,
                             variable=self.last9,
                             command=self._toggle_last9
-                            ).pack(side="left", padx=(22, 0))
+                            ).pack(side="left", padx=(14, 0))
 
         ttk.Button(bar, text=t("btn_del_bar"),
                    command=self.delete_selected).pack(side="right", ipady=2)
@@ -2364,6 +2903,8 @@ class DatabaseApp:
         self.tree.bind("<Double-1>", lambda e: self.edit_row())
         self.tree.bind("<Return>", lambda e: self.edit_row())
         self.tree.bind("<Delete>", lambda e: self.delete_selected())
+        self.tree.bind("<Button-3>", self._show_context_menu)
+        self.tree.bind("<Button-2>", self._show_context_menu)
 
         self._update_headings()      # keep the sort marker across a language switch
 
@@ -2623,7 +3164,12 @@ class DatabaseApp:
         only_d = self.only_dups.get()
         only_b = self.only_bad.get()
         flds = schema_fields(self.schema)
-        dup_rows = shown = 0
+        sc = role_col(self.schema, "src")
+
+        src_filter = self.src_filter_var.get() if hasattr(self, "src_filter_var") else None
+        all_src_lbl = t("src_filter_all")
+
+        dup_rows = bad_rows = shown = 0
 
         order = list(range(len(self.rows)))
         if self.sort_col:
@@ -2637,14 +3183,22 @@ class DatabaseApp:
             is_dup = bool(key) and key in self.dup_keys
             if is_dup:
                 dup_rows += 1
+
+            is_bad = row_problem(row, self.schema) is not None
+            if is_bad:
+                bad_rows += 1
+
             if only_d and not is_dup:
                 continue
 
-            is_bad = row_problem(row, self.schema) is not None
             if only_b and not is_bad:
                 continue
-            if q and q not in " ".join(str(row.get(f, "")).lower()
-                                       for f in flds):
+
+            if src_filter and src_filter != all_src_lbl:
+                if sc and cell_text(row.get(sc)) != src_filter:
+                    continue
+
+            if q and q not in " ".join(str(row.get(f, "")).lower() for f in flds):
                 continue
 
             if is_dup:
@@ -2661,13 +3215,19 @@ class DatabaseApp:
             self.view_index.append(i)
             shown += 1
 
-        sc = role_col(self.schema, "src")
-        sources = ({cell_text(r.get(sc)) for r in self.rows if cell_text(r.get(sc))}
-                   if sc else set())
+        sources = sorted({cell_text(r.get(sc)) for r in self.rows if cell_text(r.get(sc))}) if sc else []
         self.card_total.set(len(self.rows))
-        self.card_dup.set(dup_rows, "danger" if dup_rows else "normal")
+        self.card_dup.set(dup_rows, "danger" if dup_rows else "normal", active=only_d)
+        if hasattr(self, "card_bad"):
+            self.card_bad.set(bad_rows, "warn" if bad_rows else "normal", active=only_b)
         self.card_src.set(len(sources))
         self.card_view.set(shown)
+
+        if hasattr(self, "cb_source") and sc:
+            all_opts = [all_src_lbl] + sources
+            self.cb_source["values"] = all_opts
+            if self.src_filter_var.get() not in all_opts:
+                self.src_filter_var.set(all_src_lbl)
 
         if self.rows:
             self.empty.place_forget()
@@ -2680,6 +3240,158 @@ class DatabaseApp:
         self.lbl_path.configure(text=pretty_path(self.path))
         self.root.title(f"{t('app_name')} — {name}"
                         f"{' •' if self.dirty else ''}")
+
+    def _on_click_total(self):
+        """Clicking total rows card clears all active filters."""
+        self.only_dups.set(False)
+        self.only_bad.set(False)
+        if hasattr(self, "src_filter_var"):
+            self.src_filter_var.set(t("src_filter_all"))
+        if hasattr(self, "searchbox"):
+            self.searchbox.clear()
+        else:
+            self.refresh_table()
+
+    def _on_click_dups(self):
+        """Clicking duplicates card toggles the duplicates filter."""
+        self.only_dups.set(not self.only_dups.get())
+        self.refresh_table()
+
+    def _on_click_bad(self):
+        """Clicking issues/bad card toggles suspicious rows filter."""
+        self.only_bad.set(not self.only_bad.get())
+        self.refresh_table()
+
+    def _show_context_menu(self, event):
+        item = self.tree.identify_row(event.y)
+        if item:
+            sel = self.tree.selection()
+            if item not in sel:
+                self.tree.selection_set(item)
+
+        sel = self.tree.selection()
+        if not sel:
+            return
+
+        has_phone = role_col(self.schema, "phone") is not None
+        has_src = role_col(self.schema, "src") is not None
+        has_name = role_col(self.schema, "name") is not None
+
+        menu = self._menu()
+        if len(sel) == 1:
+            menu.add_command(label="  " + t("ctx_edit"), command=self.edit_row)
+        if has_src:
+            menu.add_command(label="  " + t("ctx_src"), command=self.edit_source)
+        if has_name:
+            menu.add_command(label="  " + t("ctx_cap"), command=self._ctx_capitalize)
+        if has_phone:
+            menu.add_command(label="  " + t("ctx_norm_phone"), command=self._ctx_norm_phone)
+        menu.add_separator()
+        menu.add_command(label="  " + t("ctx_copy"), command=self.copy_selected)
+        menu.add_command(label="  " + t("ctx_del"), command=self.delete_selected)
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
+
+    def _ctx_capitalize(self):
+        sel = {int(i) for i in self.tree.selection()}
+        if not sel:
+            return
+        nc = role_col(self.schema, "name")
+        if not nc:
+            return
+        self._push_undo(t("u_clean"))
+        for i in sel:
+            val = cell_text(self.rows[i].get(nc, ""))
+            if val:
+                self.rows[i][nc] = re.sub(r"[^\W\d_]+", lambda m: m.group(0).capitalize(), val)
+        self.dirty = True
+        self.refresh()
+        self.toast(t("t_clean_cap", n=len(sel)), IC_MAGIC)
+
+    def _ctx_norm_phone(self):
+        sel = {int(i) for i in self.tree.selection()}
+        if not sel:
+            return
+        pc = role_col(self.schema, "phone")
+        if not pc:
+            return
+        self._push_undo(t("u_normalize"))
+        for i in sel:
+            val = cell_text(self.rows[i].get(pc, ""))
+            if val:
+                self.rows[i][pc] = pretty_phone(val)
+        self.dirty = True
+        self.refresh()
+        self.toast(t("t_normalized", n=len(sel)), IC_PHONE)
+
+    def dedup_dialog(self):
+        if not self.rows:
+            self.toast(t("t_dedup_none"), IC_INFO)
+            return
+        self.compute_dups()
+        if not self.dup_keys:
+            self.toast(t("t_dedup_none"), IC_CHECK)
+            return
+        total_dups = sum(1 for r in self.rows if self.key_of(r) in self.dup_keys)
+        dlg = DedupDialog(self, total_dups)
+        if not dlg.result:
+            return
+        mode = dlg.result
+        self._push_undo(t("u_dedup") if mode != "merge" else t("u_dedup_merge"))
+        new_rows, removed, merged = dedup_rows(self.rows, self.schema,
+                                               self.last9.get(), mode=mode)
+        self.rows = new_rows
+        self.renumber()
+        self.dirty = True
+        self.refresh()
+        if mode == "merge":
+            self.toast(t("t_dedup_merge_done", n=removed, m=merged), IC_MERGE)
+        else:
+            self.toast(t("t_dedup_done", n=removed), IC_MAGIC)
+
+    def clean_dialog(self):
+        if not self.rows:
+            return
+        dlg = CleanDialog(self)
+        if not dlg.result:
+            return
+        trim_ok = dlg.result.get("trim")
+        cap_ok = dlg.result.get("cap")
+        if not trim_ok and not cap_ok:
+            return
+        self._push_undo(t("u_clean"))
+        changed_total = 0
+        if trim_ok:
+            changed_total += clean_trim(self.rows, self.schema)
+        if cap_ok:
+            changed_total += clean_capitalize(self.rows, self.schema)
+        if changed_total:
+            self.dirty = True
+            self.refresh()
+            self.toast(t("t_clean_trim", n=changed_total) if trim_ok else t("t_clean_cap", n=changed_total), IC_MAGIC)
+        else:
+            self.toast(t("t_clean_none"), IC_CHECK)
+
+    def replace_dialog(self):
+        if not self.rows:
+            return
+        dlg = ReplaceDialog(self)
+        if not dlg.result:
+            return
+        find_s = dlg.result["find"]
+        rep_s = dlg.result["replace"]
+        col_k = dlg.result["col"]
+        case = dlg.result["case"]
+        self._push_undo(t("u_rep"))
+        changed = clean_replace(self.rows, col_k, find_s, rep_s, match_case=case)
+        if changed:
+            self.dirty = True
+            self.refresh()
+            self.toast(t("t_rep_done", n=changed), IC_REPLACE)
+        else:
+            self.toast(t("t_rep_none"), IC_INFO)
 
     # -------------------------------------------------------------------- dialogs
 

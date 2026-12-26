@@ -151,8 +151,56 @@ check("schema built from a foreign file", fs is not None and len(fs["cols"]) == 
       str(fs and [dm.col_title(c) for c in fs["cols"]]))
 check("foreign file read", len(dm.load_rows(foreign, fs, with_src=True)) == 1)
 
+# -------------------------------------------------- deduplication strategies
+print("\n[8] Deduplication strategies")
+sample_dups = [
+    {"no": 1, "name": "Ali Valiyev", "phone": "901112233", "id": "", "source": "src1"},
+    {"no": 2, "name": "Vali Aliyev", "phone": "909998877", "id": "V1", "source": "src2"},
+    {"no": 3, "name": "Ali Valiyev (Updated)", "phone": "+998 90 111 22 33", "id": "A1", "source": "src3"},
+]
+kept_first, rem_first, _ = dm.dedup_rows(sample_dups, contacts, last9=True, mode="first")
+check("dedup keep first: count", len(kept_first) == 2 and rem_first == 1)
+check("dedup keep first: retains original name", kept_first[0]["name"] == "Ali Valiyev")
+
+kept_last, rem_last, _ = dm.dedup_rows(sample_dups, contacts, last9=True, mode="last")
+check("dedup keep last: count", len(kept_last) == 2 and rem_last == 1)
+check("dedup keep last: retains updated name", kept_last[1]["name"] == "Ali Valiyev (Updated)")
+
+sample_for_merge = [
+    {"no": 1, "name": "Ali", "phone": "901112233", "id": "", "source": "src1"},
+    {"no": 2, "name": "", "phone": "+998901112233", "id": "ID_FILLED", "source": ""},
+]
+merged_rows, rem_m, filled_m = dm.dedup_rows(sample_for_merge, contacts, last9=True, mode="merge")
+check("smart merge: 1 row kept", len(merged_rows) == 1 and rem_m == 1)
+check("smart merge: empty ID was filled", merged_rows[0]["id"] == "ID_FILLED" and filled_m == 1)
+
+# ---------------------------------------------------- data cleaner suite
+print("\n[9] Data cleaner suite")
+trim_sample = [{"no": 1, "name": "  Alisher   Navoiy  ", "phone": " 901112233 "}]
+ch_trim = dm.clean_trim(trim_sample, contacts)
+check("clean trim: modified rows", ch_trim == 1)
+check("clean trim: collapsed spaces", trim_sample[0]["name"] == "Alisher Navoiy" and trim_sample[0]["phone"] == "901112233")
+
+cap_sample = [{"no": 1, "name": "alisher navoiy", "phone": "901112233"}]
+ch_cap = dm.clean_capitalize(cap_sample, contacts)
+check("clean capitalize: title case", ch_cap == 1 and cap_sample[0]["name"] == "Alisher Navoiy")
+
+rep_sample = [{"no": 1, "name": "Ali Valiyev", "phone": "901112233", "source": "OldSource"}]
+ch_rep = dm.clean_replace(rep_sample, "source", "Old", "New", match_case=True)
+check("clean replace: replaced text", ch_rep == 1 and rep_sample[0]["source"] == "NewSource")
+
+# ----------------------------------------------------- TSV and CSV parsing
+print("\n[10] TSV and CSV parsing")
+tsv_path = os.path.join(SANDBOX, "test.tsv")
+with open(tsv_path, "w", encoding="utf-8") as f:
+    f.write("Full Name\tPhone Number\tSource\nAnvar\t998901112233\tBaza\n")
+tsv_schema = dm.read_schema(tsv_path)
+check("tsv schema detected", tsv_schema is not None and len(tsv_schema["cols"]) == 3)
+tsv_rows = dm.load_rows(tsv_path, tsv_schema, with_src=True)
+check("tsv rows read correctly", len(tsv_rows) == 1 and tsv_rows[0]["phone_number"] == "998901112233")
+
 # ------------------------------------------------------- settings and error log
-print("\n[8] Settings and the error log")
+print("\n[11] Settings and the error log")
 dm.save_config({"lang": "ru", "recent": ["a.xlsx"]})
 check("written and read back", dm.load_config().get("lang") == "ru")
 with open(dm.CONFIG_PATH, "w", encoding="utf-8-sig") as f:
@@ -170,7 +218,7 @@ check("the error reached the log",
       "test error" in open(dm.LOG_PATH, encoding="utf-8").read())
 
 # ---------------------------------------------------------------- icon glyphs
-print("\n[9] Icon glyphs")
+print("\n[12] Icon glyphs")
 glyphs = [v for k, v in vars(dm).items()
           if k.startswith("IC_") and isinstance(v, str)]
 check("each is a single character", all(len(g) == 1 for g in glyphs),
@@ -182,7 +230,7 @@ check("all inside the Segoe icon range",
 # Every global a function reaches for must actually exist. A rename that
 # updates the definition but misses a call site shows up here instead of
 # crashing the packaged app on startup.
-print("\n[10] Every referenced global exists")
+print("\n[13] Every referenced global exists")
 import dis
 import builtins
 import types

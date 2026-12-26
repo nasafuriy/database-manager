@@ -23,7 +23,7 @@ if errorlevel 1 (
 
 echo.
 echo  [1/3] Checking dependencies...
-python -m pip install --quiet --disable-pip-version-check pyinstaller openpyxl sv-ttk pillow tkinterdnd2
+python -m pip install --quiet --disable-pip-version-check pyinstaller openpyxl sv-ttk pillow xlrd tkinterdnd2
 if errorlevel 1 (
     echo.
     echo  Could not install the dependencies. Check your internet connection.
