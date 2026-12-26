@@ -20,6 +20,48 @@ Grab the latest build from **[Releases](../../releases)** — a single
 - The app is unsigned, so on first run Windows may warn you:
   **More info → Run anyway**
 
+## Version 2.0 ? Tools ? Studio
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+D | Open the dashboard, change accent colour or export a one-page PDF |
+| Ctrl+P | Save a new SQLite project (.dmp2) |
+| Ctrl+H | Review session undo/redo steps and saved project versions |
+| Ctrl+M | Compare the open database with Excel, CSV or another project |
+| Ctrl+L | Combine up to three column filters with AND |
+
+**Projects.** Open with Ctrl+O and save another revision with Ctrl+S.
+The last 20 saves stay inside the project. Each subsequent save also creates
+a .dmp2.bak copy of the prior file. Copy that backup to a new .dmp2 name to
+recover it. Keep both private. Restoring from History changes the working
+copy until you save. Save As switches the active file to Excel.
+The table and session history still use memory proportional to the row count.
+
+**Review.** Compare requires matching data headers (including Source) and a
+unique nonempty key on each side. Phone keys use the current last-nine-digits
+setting. Double-click a change for details. Applying a selected removal
+deletes that row. Ctrl+Z undoes the whole batch. Save As exports the result.
+Smart cleanup previews whitespace and phone formatting before applying
+selected rows. Similar records flags matching keys or names with at least
+84% similarity among recent candidates sharing a prefix or suffix. Review is
+limited to 1,000 pairs. No records are automatically removed.
+
+**Dashboard.** Clean counts rows with neither a duplicate key nor a validation
+issue. Categories can overlap. Click the total, duplicate or issue bar to
+filter the table. The PDF summarizes the entire database without individual
+records. Click the main total card to clear filters.
+
+**Updates.** Manual and optional startup checks contact the GitHub Releases
+API. No database contents are sent. Confirm to open a newer release in your
+browser and download it manually.
+
+Run both test suites on Windows with Python 3.10+ and the requirements installed:
+
+```powershell
+python tests/smoke_test.py
+python -m unittest discover -s tests -v
+```
+
 ## Database types
 
 Clicking **New database** lets you choose the shape of the data:

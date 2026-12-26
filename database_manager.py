@@ -21,6 +21,7 @@ Run with:  python database_manager.py
 """
 
 import os
+import studio
 import re
 import csv
 import sys
@@ -2513,6 +2514,7 @@ class DatabaseApp:
         self._navs = []         # yon panel tugmalari
         self._cards = []        # statistic cards
 
+        self.studio = studio.Studio(self, sys.modules[__name__])
         root.report_callback_exception = self._on_tk_error
 
         self._build_ui()
@@ -2538,10 +2540,10 @@ class DatabaseApp:
 
     # --------------------------------------------------------------------- tools
 
-    def _menu(self):
+    def _menu(self, parent=None):
         """An empty menu coloured to match the theme."""
         pal = self.pal
-        return tk.Menu(self.root, tearoff=0, bd=0, activeborderwidth=0,
+        return tk.Menu(parent or self.root, tearoff=0, bd=0, activeborderwidth=0,
                        bg=pal["surface"], fg=pal["text"],
                        activebackground=pal["accent"],
                        activeforeground=pal["on_accent"],
@@ -2558,6 +2560,7 @@ class DatabaseApp:
         """The tools menu; only entries that apply to this schema are shown."""
         has_phone = role_col(self.schema, "phone") is not None
         menu = self._menu()
+        self.studio.menu(menu)
         menu.add_command(label="  " + t("tool_paste"), command=self.paste_rows)
         menu.add_separator()
         menu.add_command(label="  " + t("tool_dedup"), command=self.dedup_dialog)
@@ -2979,7 +2982,10 @@ class DatabaseApp:
 
     def _apply_theme(self, name):
         self.theme.set(name)
-        pal = self.pal = PALETTES[name]
+        pal = self.pal = PALETTES[name].copy()
+        if self.cfg.get("accent") in ("#0f6cbd", "#087966", "#7541b4", "#ae4052"):
+            pal["accent"] = self.cfg["accent"]
+            pal["on_accent"] = "#ffffff"
         dark = (name == "dark")
 
         if HAS_SV:
@@ -3188,6 +3194,8 @@ class DatabaseApp:
             if is_bad:
                 bad_rows += 1
 
+            if self.studio.filters and not studio.matches(row, self.studio.filters):
+                continue
             if only_d and not is_dup:
                 continue
 
@@ -3236,13 +3244,14 @@ class DatabaseApp:
             self.empty.place(relx=0.5, rely=0.44, anchor="center")
 
         name = os.path.basename(self.path) if self.path else t("new_base_label")
-        self.lbl_file.configure(text=name + (" ●" if self.dirty else ""))
+        self.lbl_file.configure(text=name + (f"  [{self.studio.tr('Filters')}]" if self.studio.filters else "") + (" ●" if self.dirty else ""))
         self.lbl_path.configure(text=pretty_path(self.path))
         self.root.title(f"{t('app_name')} — {name}"
                         f"{' •' if self.dirty else ''}")
 
     def _on_click_total(self):
         """Clicking total rows card clears all active filters."""
+        self.studio.filters = ()
         self.only_dups.set(False)
         self.only_bad.set(False)
         if hasattr(self, "src_filter_var"):
@@ -3531,6 +3540,9 @@ class DatabaseApp:
         if not confirmed and not self.confirm_discard():
             return
         self.schema = schema
+        self.studio.reset()
+        self.only_bad.set(False)
+        self.only_dups.set(False)
         self.rows, self.path, self.dirty, self.new_from = [], None, False, None
         self._undo.clear()
         self._redo.clear()
@@ -3545,7 +3557,7 @@ class DatabaseApp:
         path = filedialog.askopenfilename(
             title=t("fd_open"),
             initialdir=self._dialog_dir(),
-            filetypes=[("Excel / CSV", "*.xlsx *.xlsm *.csv"),
+            filetypes=[("Excel / CSV / SQLite", "*.xlsx *.xlsm *.csv *.dmp2"),
                        (t("ft_all"), "*.*")])
         if path:
             self._load_base(path)
@@ -3558,16 +3570,22 @@ class DatabaseApp:
         """
         busy = Busy(self, t("busy_load", name=os.path.basename(path)))
         try:
-            file_schema = read_schema(path)
-            schema = file_schema or self.schema
-            # with_src=True: this is our own database, so read the source column too
-            rows = load_rows(path, schema, with_src=True)
+            rev = None
+            if path.lower().endswith(".dmp2"):
+                schema, rows, rev = studio.load_project(path)
+            else:
+                schema = read_schema(path) or self.schema
+                rows = load_rows(path, schema, with_src=True)
         except Exception as e:
             busy.close()                  # err oynasi ustma-ust tushmasin
             self.error(t("err_read"), str(e))
             return
         busy.close()
 
+        self.studio.reset()
+        self.studio.rev = rev
+        self.only_bad.set(False)
+        self.only_dups.set(False)
         columns_changed = (schema is not self.schema)
         self.schema = schema
         self.rows = rows
@@ -4036,17 +4054,22 @@ class DatabaseApp:
     # -------------------------------------------------------------------- saving
 
     def save(self, *_):
+        if self.studio.rev:
+            return self.studio.save(self.path)
         if not self.rows:
             self.error(t("err_empty_base"), t("err_empty_base_b"), IC_EMPTY)
             return False
-        return self._write(self.path) if self.path else self.save_as()
+        return self._write(self.path) if self.path and self.path.lower().endswith(".xlsx") else self.save_as()
 
     def save_as(self):
         path = filedialog.asksaveasfilename(
             title=t("fd_save"), defaultextension=".xlsx",
             initialdir=self._dialog_dir(),
-            initialfile=os.path.basename(self.path) if self.path else "baza.xlsx",
+            initialfile=os.path.splitext(os.path.basename(self.path))[0]+".xlsx" if self.path else "baza.xlsx",
             filetypes=[(t("ft_xlsx"), "*.xlsx")])
+        if path and not path.lower().endswith(".xlsx"):
+            self.error(t("err_save"), "*.xlsx")
+            return False
         return self._write(path) if path else False
 
     def _write(self, path):
@@ -4077,6 +4100,7 @@ class DatabaseApp:
             ws.append(head)
             for c in range(1, len(head) + 1):
                 cell = ws.cell(row=1, column=c)
+                cell.data_type = "s"
                 cell.fill, cell.font, cell.border = head_fill, head_font, border
                 cell.alignment = Alignment(horizontal="center", vertical="center")
             ws.row_dimensions[1].height = 24
@@ -4098,6 +4122,8 @@ class DatabaseApp:
                         cell.alignment = markaz
                     else:
                         # keep numbers as text so +998... does not lose its leading characters
+                        if isinstance(cell.value, str):
+                            cell.data_type = "s"
                         cell.number_format = "@"
                     if is_dup:              # dasturdagidek — butun row qizil
                         cell.fill, cell.font = dup_fill, dup_font
@@ -4145,6 +4171,7 @@ class DatabaseApp:
         if busy:
             busy.close()
 
+        self.studio.rev = None
         self.path, self.dirty, self.new_from = path, False, None
         self._remember(path)
         self.refresh()
@@ -4153,6 +4180,8 @@ class DatabaseApp:
         return True
 
     def open_in_excel(self):
+        if self.studio.rev and not self.save_as():
+            return
         if not self.path or not os.path.exists(self.path):
             self.error(t("err_notfound"), t("err_notfound_b"), IC_INFO)
             return

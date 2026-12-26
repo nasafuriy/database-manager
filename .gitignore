@@ -21,3 +21,7 @@ errors.log
 .vscode/
 .idea/
 *.swp
+
+# Local SQLite projects and journals
+*.dmp2
+*.dmp2-*
